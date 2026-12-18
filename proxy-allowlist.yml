@@ -1,0 +1,3 @@
+# dev server proxy allowlist — empty = every cross-origin request is refused in dev
+allow:
+  []

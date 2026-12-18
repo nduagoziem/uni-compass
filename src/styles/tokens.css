@@ -1,0 +1,271 @@
+/*
+  uni-compass design system
+  Richard Mille inspired: instrument-grade monochrome, sapphire-glare surfaces,
+  skeletonized layers, precise hairlines. Black & white only — the map is the color.
+*/
+
+:root {
+  /* neutral ramp — the only palette */
+  --n-0: #000000;
+  --n-5: #0b0b0c;
+  --n-10: #131315;
+  --n-15: #1b1b1e;
+  --n-20: #242427;
+  --n-30: #3a3a3e;
+  --n-40: #55555a;
+  --n-50: #77777c;
+  --n-60: #9a9aa0;
+  --n-70: #c2c2c7;
+  --n-80: #dcdce0;
+  --n-90: #ebebee;
+  --n-95: #f4f4f6;
+  --n-100: #ffffff;
+
+  /* semantic tokens (light theme defaults) */
+  --bg-app: var(--n-95);
+  --bg-panel: var(--n-100);
+  --bg-panel-2: var(--n-90);
+  --bg-inset: var(--n-80);
+  --ink: var(--n-5);
+  --ink-2: var(--n-40);
+  --ink-3: var(--n-60);
+  --hairline: rgba(0, 0, 0, 0.14);
+  --hairline-strong: rgba(0, 0, 0, 0.3);
+  --map-bg: var(--n-90);
+  --map-land: var(--n-100);
+  --map-building: var(--n-70);
+  --map-building-top: var(--n-100);
+  --map-building-side: var(--n-40);
+  --map-path: var(--n-20);
+  --map-outline: var(--n-5);
+  --map-highlight: var(--n-0);
+  --map-route: var(--n-0);
+  --accent-ink: var(--n-100); /* ink used ON the accent (dark) surface */
+  --accent-surface: var(--n-5);
+  --glare: linear-gradient(115deg, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0) 40%);
+
+  --font-display: 'Rajdhani', 'Bahnschrift', 'Avenir Next Condensed', 'Arial Narrow', system-ui, sans-serif;
+  --font-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, Consolas, monospace;
+
+  --radius-panel: 14px;
+  --radius-chip: 999px;
+  --shadow-panel: 0 12px 40px rgba(0, 0, 0, 0.16), 0 2px 8px rgba(0, 0, 0, 0.08);
+  --tap: 44px;
+  --dur-fast: 140ms;
+  --dur: 240ms;
+  --dur-slow: 420ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+html[data-theme='dark'] {
+  --bg-app: var(--n-5);
+  --bg-panel: var(--n-10);
+  --bg-panel-2: var(--n-15);
+  --bg-inset: var(--n-20);
+  --ink: var(--n-95);
+  --ink-2: var(--n-60);
+  --ink-3: var(--n-40);
+  --hairline: rgba(255, 255, 255, 0.14);
+  --hairline-strong: rgba(255, 255, 255, 0.3);
+  --map-bg: var(--n-5);
+  --map-land: var(--n-10);
+  --map-building: var(--n-30);
+  --map-building-top: var(--n-15);
+  --map-building-side: var(--n-45, #4a4a50);
+  --map-path: var(--n-70);
+  --map-outline: var(--n-80);
+  --map-highlight: var(--n-100);
+  --map-route: var(--n-100);
+  --accent-ink: var(--n-5);
+  --accent-surface: var(--n-100);
+  --glare: linear-gradient(115deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0) 40%);
+  --shadow-panel: 0 12px 40px rgba(0, 0, 0, 0.6), 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 1ms; --dur: 1ms; --dur-slow: 1ms; }
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overscroll-behavior: none;
+}
+
+body {
+  font-family: var(--font-ui);
+  background: var(--bg-app);
+  color: var(--ink);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  transition: background-color var(--dur) var(--ease-out), color var(--dur) var(--ease-out);
+}
+
+#app { height: 100%; }
+
+h1, h2, h3, .display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+a { color: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* instrument panel primitives */
+.panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-panel);
+  position: relative;
+  overflow: hidden;
+}
+
+.panel::after {
+  /* sapphire glare sweep, purely decorative */
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--glare);
+  pointer-events: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-chip);
+  border: 1px solid var(--hairline);
+  background: var(--bg-panel-2);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-family: var(--font-display);
+  color: var(--ink-2);
+  transition: border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+
+.chip[data-active='true'] {
+  background: var(--accent-surface);
+  color: var(--accent-ink);
+  border-color: var(--accent-surface);
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--tap);
+  padding: 0 20px;
+  border-radius: var(--radius-chip);
+  background: var(--accent-surface);
+  color: var(--accent-ink);
+  font-family: var(--font-display);
+  font-size: 14px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border: 1px solid transparent;
+  transition: transform var(--dur-fast) var(--ease-spring), opacity var(--dur-fast);
+}
+.btn-primary:active { transform: scale(0.97); }
+.btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.btn-ghost {
+  min-height: var(--tap);
+  padding: 0 14px;
+  border-radius: var(--radius-chip);
+  border: 1px solid var(--hairline);
+  color: var(--ink-2);
+  font-family: var(--font-display);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: color var(--dur-fast), border-color var(--dur-fast);
+}
+.btn-ghost:hover { color: var(--ink); border-color: var(--hairline-strong); }
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: 50%;
+  border: 1px solid var(--hairline);
+  background: var(--bg-panel);
+  color: var(--ink);
+  transition: transform var(--dur-fast) var(--ease-spring), background-color var(--dur-fast);
+}
+.icon-btn:active { transform: scale(0.94); }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ticker rule used across panels */
+.rule {
+  height: 1px;
+  background: var(--hairline);
+  border: 0;
+  margin: 0;
+}
+
+.tiny-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+/* Leaflet overrides: strip its brand chrome so the map is pure instrument */
+.leaflet-container {
+  background: var(--map-bg) !important;
+  font-family: var(--font-ui);
+  outline: none;
+}
+.leaflet-control-attribution {
+  background: var(--bg-panel) !important;
+  color: var(--ink-3) !important;
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
+  font-size: 10px !important;
+}
+.leaflet-control-attribution a { color: var(--ink-2) !important; }
+.leaflet-bar, .leaflet-bar a {
+  background: var(--bg-panel) !important;
+  color: var(--ink) !important;
+  border-color: var(--hairline) !important;
+}
+.leaflet-bar a:hover { background: var(--bg-panel-2) !important; }
