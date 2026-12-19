@@ -86,7 +86,7 @@ const placeSeeds: PlaceSeed[] = [
   { id: 'p-clinic', name: 'University Health Centre', category: 'clinic', buildingId: 'b-clinic', lat: 6.5137, lng: 3.3867, aliases: ['sick bay', 'clinic'], note: '24-hour emergencies at the side entrance.' },
   { id: 'p-moremi', name: 'Moremi Hall', category: 'hostel', buildingId: 'b-moremi', lat: 6.5134, lng: 3.3929, aliases: ['moremi'], note: 'Female hostel. Porters’ lodge at the gate.' },
   { id: 'p-moremi-cr', name: 'Moremi Common Room', category: 'spot', buildingId: 'b-moremi', floor: 'Floor 1', lat: 6.5143, lng: 3.3932 },
-  { id: 'p-akintola', name: 'Akintola Hall', category: 'hostel', buildingId: 'b-akintola', lat: 6.5127, lng: 3.3929, aliases: ['akintola', 'ak's'], note: 'Male hostel.' },
+  { id: 'p-akintola', name: 'Akintola Hall', category: 'hostel', buildingId: 'b-akintola', lat: 6.5127, lng: 3.3929, aliases: ['akintola', 'aks'], note: 'Male hostel.' },
   { id: 'p-chapel', name: 'Campus Chapel', category: 'worship', buildingId: 'b-chapel', lat: 6.5131, lng: 3.3885, aliases: ['chapel'] },
   { id: 'p-mosque', name: 'Central Mosque', category: 'worship', buildingId: 'b-mosque', lat: 6.5132, lng: 3.3915, aliases: ['muslim prayer ground'] },
   { id: 'p-shuttle', name: 'Shuttle Park', category: 'transport', buildingId: 'b-shuttle', lat: 6.516, lng: 3.3932, aliases: ['motor park', 'bus stop'], note: 'Shared taxis to town from gate 2.' },

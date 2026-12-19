@@ -23,7 +23,6 @@ interface SnapResult {
 }
 
 const deg2rad = Math.PI / 180
-const deg2rad = Math.PI / 180
 function keyOf(p: LatLng, precision = 7): string {
   return `${p.lat.toFixed(precision)},${p.lng.toFixed(precision)}`
 }
@@ -239,4 +238,4 @@ export class WalkRouter {
   }
 }
 
-export { WALK_MPS, deg2rad }
+export { WALK_MPS }
