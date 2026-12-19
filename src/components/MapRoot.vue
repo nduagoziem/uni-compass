@@ -7,8 +7,7 @@ import { useRouteStore } from '@/stores/route'
 import { useCompassStore } from '@/stores/compass'
 import { useUiStore } from '@/stores/ui'
 import { usePlacesStore } from '@/stores/places'
-import { buildCampusModel, type CampusModel } from '@/stores/model'
-import { bindModel } from '@/stores/route'
+import { buildCampusModel, type CampusModel } from '@/lib/model'
 import { Canvas3DLayer, type MapTheme } from '@/map/Canvas3DLayer'
 import { compassPoint, bearingDeg } from '@/lib/geo'
 import SearchSheet from '@/components/SearchSheet.vue'
@@ -47,7 +46,6 @@ function mapThemeFor(resolved: 'light' | 'dark'): MapTheme {
 onMounted(async () => {
   await placesStore.load()
   model = buildCampusModel(placesStore.userPlaces)
-  bindRouteModel(model)
 
   map = L.map(container.value!, {
     center: model.meta.center,
@@ -67,6 +65,7 @@ onMounted(async () => {
     heightScale: 1,
     lightAzimuth: 315,
     theme: mapThemeFor(theme.resolved),
+    highlightIds: new Set<string>(),
   })
   layer.setData({ buildings: model.buildings, areas: model.areas, walkways: model.walkways })
   layer.addTo(map)
@@ -77,17 +76,12 @@ onMounted(async () => {
     void handleMapClick(e.latlng)
   })
 
-  if (routeStore.route) layer.setRoute(routeStore.route.waypoints as [number, number][])
+  if (routeStore.route) layer.setRoute(routeStore.route.waypoints.map((w) => [w.lng, w.lat] as [number, number]))
 })
-
-import { bindModel } from '@/stores/route'
-function bindRouteModel(m: CampusModel): void {
-  bindModel(m)
-}
 
 function syncMarkers(): void {
   if (!layer || !model) return
-  layer.setMarkers(model.places.map((p) => ({ latlng: [p.position.lat, p.position.lng] as L.LatLngExpression, label: p.name })))
+  layer.setMarkers(model.places.map((p: { position: { lat: number; lng: number }; name: string }) => ({ latlng: [p.position.lat, p.position.lng] as L.LatLngExpression, label: p.name })))
 }
 
 async function handleMapClick(latlng: L.LatLng): Promise<void> {
@@ -107,13 +101,12 @@ watch(() => theme.resolved, (resolved) => {
 
 watch(() => routeStore.route, (route) => {
   if (!layer) return
-  layer.setRoute(route ? (route.waypoints as [number, number][]) : null)
+  layer.setRoute(route ? route.waypoints.map((w) => [w.lng, w.lat] as [number, number]) : null)
 })
 
 watch(() => placesStore.userPlaces, () => {
   if (!model) return
   model = buildCampusModel(placesStore.userPlaces)
-  bindRouteModel(model)
   layer?.setData({ buildings: model.buildings, areas: model.areas, walkways: model.walkways })
   syncMarkers()
 }, { deep: true })
@@ -160,13 +153,24 @@ function bearingFromMeToDestination(): number | null {
   return bearingDeg(compass.position, routeStore.destination.position)
 }
 
+const sheetComponent = computed(() => {
+  switch (ui.view) {
+    case 'search': return SearchSheet
+    case 'place': return PlaceSheet
+    case 'settings': return SettingsSheet
+    case 'add': return AddPlaceSheet
+    default: return null
+  }
+})
+
 onBeforeUnmount(() => {
   compass.stop()
   map?.remove()
 })
 </script>
 
-<template>  <div class="map-root">
+<template>
+  <div class="map-root">
     <div ref="container" class="map-container" aria-label="Campus map" role="application" />
 
     <!-- top bar: brand + search trigger + theme -->

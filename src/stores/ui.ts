@@ -27,7 +27,7 @@ export const useUiStore = defineStore('ui', {
     },
     closeSheet(): void {
       this.view = 'none'
-      if (this.view !== 'place') this.selected = null
+      this.selected = null
     },
     closeAll(): void {
       this.view = 'none'

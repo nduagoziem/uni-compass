@@ -1,25 +1,25 @@
-import type { Place, CampusData, GeoLineFeature, GeoPolygonFeature } from '@/types'
+import type { CampusData, CampusMeta, GeoLineFeature, GeoPolygonFeature, Place } from '@/types'
 import { campusData, campusMeta } from '@/data/campus'
 
-/** Full map model: base GeoJSON + crowdsourced places. */
+/** The full map model: base GeoJSON + crowdsourced places. */
 export interface CampusModel extends CampusData {
   meta: CampusMeta
 }
 
 export function buildCampusModel(userPlaces: Place[]): CampusModel {
-  const places = [...campusData.places, ...userPlaces]
   return {
     meta: campusMeta,
     buildings: campusData.buildings,
     areas: campusData.areas,
     walkways: campusData.walkways,
-    places,
+    places: [...campusData.places, ...userPlaces],
   }
 }
 
 export function buildingName(model: CampusModel, id: string | undefined): string | null {
   if (!id) return null
-  return model.buildings.find((b: GeoPolygonFeature) => b.properties.id === id)?.properties.name ?? null
+  const b = model.buildings.find((b: GeoPolygonFeature) => b.properties.id === id)
+  return (b?.properties as { name?: string }).name ?? null
 }
 
 export function wayById(model: CampusModel, id: string): GeoLineFeature | undefined {

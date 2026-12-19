@@ -96,36 +96,27 @@ export class Canvas3DLayer extends L.Layer {
     })
   }
 
-  onAdd(map: L.Map): void {
+  onAdd(map: L.Map): this {
     this.attached = true
     const pane = map.getPane('overlayPane')!
     pane.appendChild(this.canvas)
-    this._zoomAnimated = true
     L.DomUtil.addClass(this.canvas, 'leaflet-zoom-animated')
-    map.on({
-      'moveend': this.onMove,
-      'zoomend': this.onMove,
-      'resize': this.onMove,
-      'viewreset': this.onMove,
-      'zoomanim': this.onZoomAnim,
-      'move': this.onMove,
-      'zoom': this.onMove,
-    }, this)
+    for (const evt of ['moveend', 'zoomend', 'resize', 'viewreset', 'move', 'zoom'] as const) {
+      map.on(evt, this.onMove, this)
+    }
+    map.on('zoomanim', this.onZoomAnim, this)
     this.onMove()
+    return this
   }
 
-  onRemove(map: L.Map): void {
+  onRemove(map: L.Map): this {
     this.attached = false
     L.DomUtil.remove(this.canvas)
-    map.off({
-      'moveend': this.onMove,
-      'zoomend': this.onMove,
-      'resize': this.onMove,
-      'viewreset': this.onMove,
-      'zoomanim': this.onZoomAnim,
-      'move': this.onMove,
-      'zoom': this.onMove,
-    }, this)
+    for (const evt of ['moveend', 'zoomend', 'resize', 'viewreset', 'move', 'zoom'] as const) {
+      map.off(evt, this.onMove, this)
+    }
+    map.off('zoomanim', this.onZoomAnim, this)
+    return this
   }
 
   private onMove(): void {
@@ -134,16 +125,20 @@ export class Canvas3DLayer extends L.Layer {
   }
 
   private onZoomAnim(e: L.ZoomAnimEvent): void {
-    // scale canvas during zoom animation like leaflet's canvas renderer
-    const map = this._map
+    const map = (this as unknown as { _map?: L.Map })._map
     if (!map) return
     const scale = map.getZoomScale(e.zoom, map.getZoom())
-    const offset = map._latLngToNewLayerPoint(map.getBounds().getCenter(), e.zoom, e.center)
-    L.DomUtil.setTransform(this.canvas, offset.subtract(map._getMapPanePos()), scale)
+    const internals = map as unknown as {
+      _latLngToNewLayerPoint(latlng: L.LatLng, zoom: number, center: L.LatLng): L.Point
+      _getMapPanePos(): L.Point
+    }
+    const center = e.center
+    const offset = internals._latLngToNewLayerPoint(center, e.zoom, center)
+    L.DomUtil.setTransform(this.canvas, offset.subtract(internals._getMapPanePos()), scale)
   }
 
   private resizeCanvas(): void {
-    const map = this._map
+    const map = (this as unknown as { _map?: L.Map })._map
     if (!map) return
     const size = map.getSize()
     const dpr = window.devicePixelRatio || 1
@@ -163,7 +158,7 @@ export class Canvas3DLayer extends L.Layer {
   }
 
   private redraw(): void {
-    const map = this._map
+    const map = (this as unknown as { _map?: L.Map })._map
     if (!map || !this.attached) return
     const ctx = this.ctx
     const dpr = window.devicePixelRatio || 1
@@ -307,7 +302,6 @@ export class Canvas3DLayer extends L.Layer {
       const topScreens = screens.map((p) => ({ x: p.x, y: p.y - heightPx }))
 
       // side walls: for each edge, draw a quad if it faces the light dir
-      const ring = b.geometry.coordinates[0]!
       for (let i = 0; i < screens.length - 1; i++) {
         const a = screens[i]!
         const c = screens[i + 1]!
@@ -412,11 +406,8 @@ export class Canvas3DLayer extends L.Layer {
 
 // TypeScript module augmentation for private Leaflet internals used above.
 declare module 'leaflet' {
-  interface Map {
-    _getMapPanePos(): L.Point
-    _latLngToNewLayerPoint(latlng: L.LatLngExpression, zoom: number, center: L.LatLngExpression): L.Point
-  }
-  interface Layer {
-    _zoomAnimated: boolean
+  interface ZoomAnimEvent {
+    center: L.LatLng
+    zoom: number
   }
 }

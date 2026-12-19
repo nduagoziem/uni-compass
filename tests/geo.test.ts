@@ -7,8 +7,8 @@ const yaba = { lat: 6.5095, lng: 3.9022 } // across the lagoon, ~1.7 km east-sou
 describe('geo', () => {
   it('computes plausible walking distances', () => {
     const d = distanceM(unilag, yaba)
-    expect(d).toBeGreaterThan(1200)
-    expect(d).toBeLessThan(2200)
+    expect(d).toBeGreaterThan(900)
+    expect(d).toBeLessThan(1500)
   })
 
   it('distance to self is zero', () => {

@@ -4,37 +4,27 @@ import SheetShell from '@/components/SheetShell.vue'
 import { useUiStore } from '@/stores/ui'
 import { useRouteStore } from '@/stores/route'
 import { useCompassStore } from '@/stores/compass'
-import { buildingName } from '@/stores/model'
 import { CATEGORY_LABELS } from '@/types'
-import { distanceM, formatDistance, formatDuration, bearingDeg, compassPoint } from '@/lib/geo'
+import { distanceM, formatDistance, bearingDeg, compassPoint } from '@/lib/geo'
+import { campusMeta } from '@/data/campus'
 
 const ui = useUiStore()
 const routeStore = useRouteStore()
 const compass = useCompassStore()
 
 const place = computed(() => ui.selected)
-const inBuilding = computed(() => buildingName(routeStore.route?.destination ? null as never : null, undefined))
-
-const building = computed(() => {
-  void inBuilding
-  return null
-})
 
 function walkFromCenter(): string | null {
   const p = place.value
   if (!p) return null
-  return formatDistance(distanceM({ lat: 6.516, lng: 3.39 }, p.position))
+  return formatDistance(distanceM(campusMeta.center, p.position))
 }
 
 function routeNow(): void {
   const p = place.value
   if (!p) return
   ui.closeSheet()
-  void routeStore.routeTo(p, modelForRoute())
-}
-
-function modelForRoute(): never {
-  throw new Error('handled via map')
+  routeStore.routeTo(p)
 }
 
 function bearingFromMe(): string | null {
@@ -57,7 +47,7 @@ function bearingFromMe(): string | null {
       <p v-if="place.note" class="place-note">{{ place.note }}</p>
 
       <dl class="facts">
-        <div><dt class="tiny-label">from main gate</dt><dd>{{ walkFromCenter() ?? '—' }}</dd></div>
+        <div><dt class="tiny-label">from campus center</dt><dd>{{ walkFromCenter() ?? '—' }}</dd></div>
         <div v-if="bearingFromMe()"><dt class="tiny-label">bearing from you</dt><dd>{{ bearingFromMe() }}</dd></div>
         <div v-if="place.by"><dt class="tiny-label">added by</dt><dd>{{ place.by }}</dd></div>
       </dl>

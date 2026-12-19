@@ -1,7 +1,28 @@
 import { defineStore } from 'pinia'
-import type { LatLng, Place, Route } from '@/types'
-import type { CampusModel } from '@/stores/model'
+import type { CampusData, LatLng, Place, Route } from '@/types'
+import { campusData, campusMeta } from '@/data/campus'
 import { WalkRouter } from '@/lib/router'
+import { usePlacesStore } from '@/stores/places'
+
+/** The full map model: base GeoJSON + crowdsourced places, built on demand. */
+export interface CampusModel extends CampusData {
+  meta: typeof campusMeta
+}
+
+export function buildCampusModel(userPlaces: Place[]): CampusModel {
+  return {
+    meta: campusMeta,
+    buildings: campusData.buildings,
+    areas: campusData.areas,
+    walkways: campusData.walkways,
+    places: [...campusData.places, ...userPlaces],
+  }
+}
+
+function currentModel(): CampusModel {
+  const placesStore = usePlacesStore()
+  return buildCampusModel(placesStore.userPlaces)
+}
 
 export const useRouteStore = defineStore('route', {
   state: () => ({
@@ -14,15 +35,20 @@ export const useRouteStore = defineStore('route', {
   actions: {
     setOrigin(p: LatLng | null): void {
       this.origin = p
-      if (this.destination && p) this.recompute()
+      if (this.destination) this.routeToCurrent()
     },
-    async routeTo(destination: Place, model: CampusModel): Promise<void> {
+    routeTo(destination: Place): void {
       this.destination = destination
-      const origin = this.origin ?? model.meta.center
+      this.routeToCurrent()
+    },
+    routeToCurrent(): void {
+      const destination = this.destination
+      if (!destination) return
+      const origin = this.origin ?? campusMeta.center
       this.planning = true
       this.error = null
       try {
-        const router = new WalkRouter(model)
+        const router = new WalkRouter(currentModel())
         this.route = router.route(origin, destination)
         if (!this.route) this.error = 'No walkable path found to this place.'
       } catch {
@@ -31,11 +57,6 @@ export const useRouteStore = defineStore('route', {
         this.planning = false
       }
     },
-    recompute(): void {
-      if (!this.destination || !this.origin) return
-      const router = new WalkRouter(useModelData())
-      this.route = router.route(this.origin, this.destination)
-    },
     clear(): void {
       this.route = null
       this.destination = null
@@ -43,13 +64,3 @@ export const useRouteStore = defineStore('route', {
     },
   },
 })
-
-// late import guard to avoid a circular import at module init
-let modelRef: CampusModel | null = null
-export function bindModel(m: CampusModel): void {
-  modelRef = m
-}
-function useModelData(): CampusModel {
-  if (!modelRef) throw new Error('Campus model not bound')
-  return modelRef
-}

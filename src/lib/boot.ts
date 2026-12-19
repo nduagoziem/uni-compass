@@ -1,29 +1,23 @@
+import { computed } from 'vue'
 import { campusData } from '@/data/campus'
 import { SearchIndex } from '@/lib/search'
-import type { Place } from '@/types'
 import { usePlacesStore } from '@/stores/places'
 
 /**
- * Boot-time singletons. The search index is rebuilt whenever the user contributes
- * a place; it is cheap (hundreds of entries) so we simply recreate it.
+ * The search index spans base data plus user-contributed places. Rebuilt
+ * (cheaply — hundreds of entries) whenever the places store changes.
  */
 
-export function buildSearchIndex(userPlaces: Place[]): SearchIndex {
+export function createSearchIndex(userPlaces: ReturnType<typeof usePlacesStore>['userPlaces']): SearchIndex {
   return new SearchIndex([...campusData.places, ...userPlaces])
 }
 
-export const searchIndex = {
-  current: new SearchIndex(campusData.places),
-  rebuild(userPlaces: Place[]): void {
-    this.current = buildSearchIndex(userPlaces)
-  },
-  query(q: string, limit?: number) {
-    return this.current.search(q, limit)
-  },
+export function useSearch() {
+  const placesStore = usePlacesStore()
+  const index = computed(() => createSearchIndex(placesStore.userPlaces))
+  return {
+    query(q: string, limit = 8) {
+      return index.value.search(q, limit)
+    },
+  }
 }
-
-// keep the index fresh when the places store changes
-const placesStore = usePlacesStore()
-void placesStore.$subscribe(() => {
-  searchIndex.rebuild(placesStore.userPlaces)
-})

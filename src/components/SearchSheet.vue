@@ -4,7 +4,7 @@ import SheetShell from '@/components/SheetShell.vue'
 import { useUiStore } from '@/stores/ui'
 import { useRouteStore } from '@/stores/route'
 import { useCompassStore } from '@/stores/compass'
-import { searchIndex } from '@/lib/boot'
+import { useSearch } from '@/lib/boot'
 import { CATEGORY_LABELS, type Place } from '@/types'
 import { distanceM } from '@/lib/geo'
 
@@ -13,9 +13,9 @@ const routeStore = useRouteStore()
 const compass = useCompassStore()
 
 const query = ref('')
-const inputEl = ref<HTMLInputElement | null>(null)
 
-const hits = computed(() => searchIndex.query(query.value, 8))
+const search = useSearch()
+const hits = computed(() => search.query(query.value, 8))
 
 const quickChips = [
   { label: 'Food', q: 'food' },
@@ -34,10 +34,7 @@ function distanceLabel(p: Place): string | null {
 
 function choose(p: Place): void {
   ui.openPlace(p)
-  void routeStore.routeTo(p, {
-    meta: { name: '', center: { lat: 0, lng: 0 }, zoom: 17, bounds: [0, 0, 0, 0] },
-    buildings: [], areas: [], walkways: [], places: [],
-  } as never)
+  routeStore.routeTo(p)
 }
 </script>
 
@@ -47,7 +44,6 @@ function choose(p: Place): void {
     <p class="tiny-label">Search by name, nickname, or what you need</p>
 
     <input
-      ref="inputEl"
       v-model="query"
       type="search"
       class="search-input"
