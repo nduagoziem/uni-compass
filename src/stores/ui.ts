@@ -8,6 +8,8 @@ export const useUiStore = defineStore('ui', {
     view: 'none' as SheetView,
     /** Place shown in the place sheet. */
     selected: null as Place | null,
+    /** Map position captured for the add-place flow. */
+    pendingPosition: null as { lat: number; lng: number } | null,
     compassOpen: false,
     toast: null as string | null,
   }),
@@ -22,7 +24,8 @@ export const useUiStore = defineStore('ui', {
     openSettings(): void {
       this.view = 'settings'
     },
-    openAdd(): void {
+    openAddAt(position: { lat: number; lng: number }): void {
+      this.pendingPosition = position
       this.view = 'add'
     },
     closeSheet(): void {
@@ -32,6 +35,7 @@ export const useUiStore = defineStore('ui', {
     closeAll(): void {
       this.view = 'none'
       this.selected = null
+      this.pendingPosition = null
       this.compassOpen = false
     },
     showToast(msg: string): void {

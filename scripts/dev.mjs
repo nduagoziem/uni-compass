@@ -22,15 +22,15 @@ import { fileURLToPath } from 'node:url'
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const allowPath = resolve(root, 'proxy-allowlist.yml')
 
-function readAllowlist(): string[] {
+function readAllowlist() {
   try {
     const raw = readFileSync(allowPath, 'utf8')
-    const out: string[] = []
+    const out = []
     let inAllow = false
     for (const line of raw.split(/\r?\n/)) {
       if (/^allow:\s*$/.test(line)) { inAllow = true; continue }
       if (inAllow && /^\s+-\s*(\S+)\s*$/.test(line)) {
-        out.push(/^\s+-\s*(\S+)\s*$/.exec(line)![1]!)
+        out.push(/^\s+-\s*(\S+)\s*$/.exec(line)[1])
       } else if (inAllow && /^\S/.test(line)) {
         inAllow = false
       }
@@ -41,7 +41,7 @@ function readAllowlist(): string[] {
   }
 }
 
-function isAllowed(target: string, allow: string[]): boolean {
+function isAllowed(target, allow) {
   const host = new URL(target, 'http://localhost').host
   return allow.some((entry) => {
     const allowedHost = new URL(/^[a-z]+:\/\//.test(entry) ? entry : `https://${entry}`, 'http://localhost').host
@@ -58,7 +58,7 @@ async function start() {
     server: { port: 5173, strictPort: false, host: true },
   })
 
-  const proxies = (server.config.server?.proxy ?? {}) as Record<string, { target?: string } | string>
+  const proxies = (server.config.server?.proxy ?? {})
   const violations = Object.entries(proxies)
     .map(([prefix, opts]) => {
       const target = typeof opts === 'string' ? opts : (opts?.target ?? '')

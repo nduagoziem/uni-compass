@@ -76,6 +76,33 @@ onMounted(async () => {
     void handleMapClick(e.latlng)
   })
 
+  // long-press (600 ms) on empty ground starts the add-place flow
+  let pressTimer: number | null = null
+  const clearPress = (): void => {
+    if (pressTimer !== null) {
+      window.clearTimeout(pressTimer)
+      pressTimer = null
+    }
+  }
+  map.on('mousedown', (e: L.LeafletMouseEvent) => {
+    clearPress()
+    pressTimer = window.setTimeout(() => {
+      if (!model) return
+      let nearPlace = false
+      for (const p of model.places) {
+        if (map!.distance(L.latLng(p.position), e.latlng) < 40) {
+          nearPlace = true
+          break
+        }
+      }
+      if (!nearPlace) ui.openAddAt({ lat: e.latlng.lat, lng: e.latlng.lng })
+    }, 600)
+  })
+  map.on('mouseup mouseout movestart dragstart zoomstart', clearPress)
+  map.on('contextmenu', (e: L.LeafletMouseEvent) => {
+    ui.openAddAt({ lat: e.latlng.lat, lng: e.latlng.lng })
+  })
+
   if (routeStore.route) layer.setRoute(routeStore.route.waypoints.map((w) => [w.lng, w.lat] as [number, number]))
 })
 

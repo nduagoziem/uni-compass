@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import SheetShell from '@/components/SheetShell.vue'
 import { useUiStore } from '@/stores/ui'
 import { usePlacesStore } from '@/stores/places'
@@ -11,7 +11,7 @@ const placesStore = usePlacesStore()
 const name = ref('')
 const note = ref('')
 const category = ref<PlaceCategory>('spot')
-const position = ref<{ lat: number; lng: number } | null>(null)
+const position = computed(() => ui.pendingPosition)
 
 function slug(s: string): string {
   return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
@@ -42,9 +42,8 @@ function save(): void {
     </p>
 
     <div v-if="!position" class="pick-state">
-      <button class="btn-primary" @click="ui.closeSheet(); ui.showToast('Now tap the map to drop the place.')">
-        Pick a spot on the map
-      </button>
+      <p class="hint">No spot captured. Close this and long-press the map to pick one.</p>
+      <button class="btn-primary" @click="ui.closeSheet()">Close</button>
     </div>
 
     <div v-else class="form">
